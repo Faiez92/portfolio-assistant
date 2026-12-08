@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,6 +20,14 @@ class Settings(BaseSettings):
         "https://faiez92.github.io",
         "http://localhost:8000",
     ]
+
+    # LLM / RAG
+    llm_provider: str = "mistral"
+    # SecretStr: masked in repr/logs; read only via .get_secret_value().
+    mistral_api_key: SecretStr | None = None
+    chat_model: str = "mistral-small-latest"
+    analysis_model: str = "mistral-large-latest"
+    embedding_model: str = "mistral-embed"
 
 
 @lru_cache
