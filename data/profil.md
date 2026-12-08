@@ -110,3 +110,6 @@ Il n'a pas encore d'expérience professionnelle en PHP, Spark ou Airflow, mais i
 
 ### Comment le contacter ?
 Par e-mail (faiez.abid@outlook.fr), via LinkedIn, ou par le formulaire de contact du portfolio.
+
+### A-t-il déjà encadré une équipe ?
+Oui. Chez SAIPEM (03/2023 – 07/2024), il a été référent technique d'une équipe de 5 personnes : choix d'architecture et des technologies, organisation des développements, revues de code et validation des livraisons. Il faisait aussi le lien avec un chef de projet non technique.
