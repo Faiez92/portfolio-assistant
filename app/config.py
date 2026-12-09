@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     chat_model: str = "mistral-small-latest"
     analysis_model: str = "mistral-large-latest"
     embedding_model: str = "mistral-embed"
+    llm_timeout_s: float = 15.0
+    llm_max_retries: int = 1
 
 
 @lru_cache
