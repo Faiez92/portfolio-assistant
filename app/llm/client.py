@@ -29,7 +29,7 @@ class LLMError(RuntimeError):
     """Any failure to obtain a chat completion."""
 
 
-def _build_sdk_client(settings: Settings) -> Any:
+def build_sdk_client(settings: Settings, timeout_s: float) -> Any:
     from mistralai.client import Mistral
 
     key = settings.mistral_api_key
@@ -38,7 +38,7 @@ def _build_sdk_client(settings: Settings) -> Any:
     # retry_config=None disables SDK-level retries: retries are counted here instead.
     return Mistral(
         api_key=key.get_secret_value(),
-        timeout_ms=int(settings.llm_timeout_s * 1000),
+        timeout_ms=int(timeout_s * 1000),
         retry_config=None,
     )
 
@@ -53,7 +53,7 @@ def _is_retryable(exc: Exception) -> bool:
     return False
 
 
-def _describe(exc: Exception) -> str:
+def describe_error(exc: Exception) -> str:
     """Safe, payload-free description of an error for logs."""
     status = getattr(exc, "status_code", None)
     return f"{type(exc).__name__}" + (f" (status {status})" if status is not None else "")
@@ -76,7 +76,7 @@ class ChatClient:
     def sdk(self) -> Any:
         if self._sdk is None:
             try:
-                self._sdk = _build_sdk_client(self._settings)
+                self._sdk = build_sdk_client(self._settings, self._settings.llm_timeout_s)
             except MissingAPIKeyError as exc:
                 raise LLMError("LLM is not configured") from exc
         return self._sdk
@@ -102,7 +102,7 @@ class ChatClient:
                 retry = attempt < attempts and _is_retryable(exc)
                 logger.warning(
                     "Chat completion failed (model=%s, attempt %d/%d): %s%s",
-                    model, attempt, attempts, _describe(exc), "; retrying" if retry else "",
+                    model, attempt, attempts, describe_error(exc), "; retrying" if retry else "",
                 )
                 if not retry:
                     raise LLMError("Chat completion failed") from None
