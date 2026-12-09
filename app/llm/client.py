@@ -81,8 +81,10 @@ class ChatClient:
                 raise LLMError("LLM is not configured") from exc
         return self._sdk
 
-    def complete(self, messages: Sequence[Message]) -> str:
+    def complete(self, messages: Sequence[Message], *, json_mode: bool = False) -> str:
+        """Return the reply text. ``json_mode`` asks Mistral to emit a single JSON object."""
         model = self._settings.chat_model
+        extra: dict[str, Any] = {"response_format": {"type": "json_object"}} if json_mode else {}
         attempts = self._retries + 1
         for attempt in range(1, attempts + 1):
             try:
@@ -90,7 +92,8 @@ class ChatClient:
                     model=model,
                     messages=list(messages),
                     temperature=0.2,
-                    max_tokens=400,
+                    max_tokens=500,
+                    **extra,
                 )
                 text = _extract_text(response)
                 if not text:

@@ -56,6 +56,14 @@ def test_success_uses_chat_model() -> None:
     assert chat.kwargs[0]["model"] == "test-model"
 
 
+def test_json_mode_requests_json_object_format() -> None:
+    client, chat = make([ok('{"answer": "x", "used": []}'), ok()])
+    client.complete(MESSAGES, json_mode=True)
+    client.complete(MESSAGES)
+    assert chat.kwargs[0]["response_format"] == {"type": "json_object"}
+    assert "response_format" not in chat.kwargs[1]
+
+
 def test_timeout_then_success_retries_once() -> None:
     client, chat = make([httpx2.ReadTimeout("timed out"), ok()])
     assert client.complete(MESSAGES) == "Answer."

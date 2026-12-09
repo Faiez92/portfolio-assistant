@@ -1,7 +1,6 @@
 """FastAPI application entrypoint."""
 
 import logging
-from collections.abc import Callable
 from functools import lru_cache
 from typing import Annotated
 
@@ -15,19 +14,17 @@ from app.llm.client import ChatClient, LLMError
 from app.llm.moderation import Moderator
 from app.logging_config import configure_logging
 from app.middleware import install_middleware
-from app.rag.prompt import build_messages
-from app.rag.retriever import SearchResult, search
-from app.rag.sources import select_sources
+from app.pipeline import TOP_K, RetrievalError, Retriever, answer_question
+from app.rag.retriever import search
 from app.schemas import AskRequest, AskResponse, Source
 from app.security.client_ip import IPHasher
 from app.security.rate_limit import RateLimiter, RateLimitExceeded
 
 logger = logging.getLogger(__name__)
 
-TOP_K = 5
-UNAVAILABLE_MESSAGE = messages.UNAVAILABLE  # kept for backwards-compatible imports
+__all__ = ["TOP_K", "app", "create_app"]
 
-Retriever = Callable[[str, int], list[SearchResult]]
+UNAVAILABLE_MESSAGE = messages.UNAVAILABLE  # kept for backwards-compatible imports
 
 
 def get_retriever() -> Retriever:
@@ -105,40 +102,40 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         limiter.hit_client(request.state.ip_hash)
         limiter.ensure_llm_budget()
 
-        log = {"question_length": len(body.question)}
-        moderation = moderator.check(body.question)
-        log["moderation"] = moderation
-        if moderation == "flagged":
-            logger.info("ask blocked", extra=log)
-            return AskResponse(answer=messages.BLOCKED, sources=[])
-
+        log: dict[str, object] = {"question_length": len(body.question)}
         try:
-            chunks = retriever(body.question, TOP_K)
-        except Exception as exc:  # embedding API or vector store failure
-            logger.error("Retrieval failed", extra={**log, "error": type(exc).__name__})
+            result = answer_question(
+                body.question,
+                retriever=retriever,
+                llm=llm,
+                moderator=moderator,
+                before_llm_call=limiter.consume_llm_call,
+            )
+        except RetrievalError as exc:
+            logger.error("Retrieval failed", extra={**log, "error": str(exc)})
             raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, messages.UNAVAILABLE) from None
-
-        limiter.consume_llm_call()
-        try:
-            answer = llm.complete(build_messages(body.question, chunks))
         except LLMError:
             logger.error("ask failed: LLM unavailable", extra=log)
             raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, messages.UNAVAILABLE) from None
 
-        sources = select_sources(chunks)
-        logger.info(
-            "ask answered",
-            extra={
-                **log,
-                "chunks": len(chunks),
-                "top_score": round(chunks[0]["score"], 3) if chunks else None,
-                "sources_returned": len(sources),
-                "answer_length": len(answer),
-            },
-        )
+        log["moderation"] = result.moderation
+        if result.source_mode == "blocked":
+            logger.info("ask blocked", extra=log)
+        else:
+            logger.info(
+                "ask answered",
+                extra={
+                    **log,
+                    "chunks": len(result.chunks),
+                    "top_score": round(result.chunks[0]["score"], 3) if result.chunks else None,
+                    "source_mode": result.source_mode,
+                    "sources_returned": len(result.sources),
+                    "answer_length": len(result.answer),
+                },
+            )
         return AskResponse(
-            answer=answer,
-            sources=[Source(section=c["section"], score=round(c["score"], 3)) for c in sources],
+            answer=result.answer,
+            sources=[Source(section=c["section"], score=round(c["score"], 3)) for c in result.sources],
         )
 
     return app

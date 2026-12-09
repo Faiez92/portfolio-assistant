@@ -62,5 +62,22 @@ curl -X POST localhost:8000/ask -H 'Content-Type: application/json' -d '{"questi
 ## Test
 
 ```bash
-pytest
+pytest          # offline: Mistral is mocked (live tests run only if MISTRAL_API_KEY is set)
 ```
+
+## Evaluation
+
+`eval/cases.yaml` holds ~15 recruiter questions (French and English) with the sections that
+must be retrieved and cited, and keywords the answer must / must not contain.
+
+```bash
+python -m eval.run                                     # all cases, CHAT_MODEL from settings
+python -m eval.run --chat-model mistral-medium-latest  # compare another model
+python -m eval.run --case salary-fr --case rust-fr     # a subset
+```
+
+It runs the real pipeline (moderation, retrieval, chat: about 3 API calls per case, so it is
+not part of `pytest` or CI) and writes a dated report to `eval/reports/` with retrieval
+recall@5, source accuracy, answer pass rate and latency. Reports contain only the cases,
+answers, scores and model names; secrets are scrubbed before writing. Commit them to track
+quality over time.

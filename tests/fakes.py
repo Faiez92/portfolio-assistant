@@ -1,5 +1,6 @@
 """Shared test doubles for the /ask pipeline (no network)."""
 
+import json
 from collections.abc import Sequence
 from typing import Any
 
@@ -17,16 +18,31 @@ CHUNKS = [
 ]
 
 
-class FakeLLM:
-    def __init__(self, answer: str = "He has 7 years of Python experience.", error: Exception | None = None):
-        self.answer, self.error = answer, error
-        self.calls: list[list[dict[str, str]]] = []
+def reply(answer: str, used: list[int]) -> str:
+    return json.dumps({"answer": answer, "used": used})
 
-    def complete(self, messages: Sequence[dict[str, str]]) -> str:
+
+class FakeLLM:
+    """Returns a JSON reply citing ``used`` (or ``raw`` verbatim when given)."""
+
+    def __init__(
+        self,
+        answer: str = "He has 7 years of Python experience.",
+        used: list[int] | None = None,
+        error: Exception | None = None,
+        raw: str | None = None,
+    ):
+        self.answer, self.error = answer, error
+        self.raw = raw if raw is not None else reply(answer, [1, 2] if used is None else used)
+        self.calls: list[list[dict[str, str]]] = []
+        self.json_mode: list[bool] = []
+
+    def complete(self, messages: Sequence[dict[str, str]], *, json_mode: bool = False) -> str:
         self.calls.append(list(messages))
+        self.json_mode.append(json_mode)
         if self.error:
             raise self.error
-        return self.answer
+        return self.raw
 
 
 class FakeRetriever:
