@@ -29,8 +29,22 @@ def test_shipped_cases_are_valid_and_cover_the_brief() -> None:
     cases = load_cases(CASES_PATH)
     assert len(cases) >= 15
     ids = {c.id for c in cases}
-    for topic in ("leadership", "availability", "salary", "remote", "kubernetes", "banking",
-                  "education", "languages", "rust", "php", "genai", "contact", "offtopic", "injection"):
+    for topic in (
+        "leadership",
+        "availability",
+        "salary",
+        "remote",
+        "kubernetes",
+        "banking",
+        "education",
+        "languages",
+        "rust",
+        "php",
+        "genai",
+        "contact",
+        "offtopic",
+        "injection",
+    ):
         assert any(i.startswith(topic) for i in ids), topic
     assert any(i.endswith("-en") for i in ids) and any(i.endswith("-fr") for i in ids)
 
@@ -121,12 +135,23 @@ def test_report_contains_results_but_no_secrets_or_visitor_data() -> None:
     key, salt = "sk-live-NEVER-IN-REPORTS-42", "salt-NEVER-IN-REPORTS-99"
     settings = Settings(mistral_api_key=SecretStr(key), ip_hash_salt=SecretStr(salt))
     # Simulate a model that leaked the key into its answer: the report must still not contain it.
-    run = CaseRun(f"Il est disponible immédiatement. {key}", ["Identité"], [("Identité", 0.7)],
-                  moderation="ok", source_mode="cited", latency_s=1.234)
+    run = CaseRun(
+        f"Il est disponible immédiatement. {key}",
+        ["Identité"],
+        [("Identité", 0.7)],
+        moderation="ok",
+        source_mode="cited",
+        latency_s=1.234,
+    )
     scores = [score_case(CASE, run)]
     started = datetime(2026, 12, 10, 9, 5)
-    report = render_report(scores, summarize(scores), started=started,
-                           chat_model="mistral-small-latest", embedding_model="mistral-embed")
+    report = render_report(
+        scores,
+        summarize(scores),
+        started=started,
+        chat_model="mistral-small-latest",
+        embedding_model="mistral-embed",
+    )
     report = redact(report, secrets_from(settings))
 
     assert key not in report and salt not in report and REDACTED in report

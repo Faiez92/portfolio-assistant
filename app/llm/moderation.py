@@ -38,9 +38,7 @@ class Moderator:
             )
             categories: dict[str, bool] = response.results[0].categories or {}
         except Exception as exc:
-            logger.warning(
-                "Moderation failed; failing open", extra={"error": describe_error(exc)}
-            )
+            logger.warning("Moderation failed; failing open", extra={"error": describe_error(exc)})
             return "error"
         hits = sorted(c for c, flagged in categories.items() if flagged and c in self._blocked)
         if hits:

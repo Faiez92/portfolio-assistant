@@ -126,8 +126,12 @@ def score_case(case: EvalCase, run: CaseRun) -> CaseScore:
         if cited:
             failures.append(f"expected no sources, got: {', '.join(cited)}")
 
-    answer_failures = [f"missing: {describe(t)}" for t in case.must_include if not term_in_text(t, run.answer)]
-    answer_failures += [f"forbidden: {t}" for t in case.must_not_include if term_in_text(t, run.answer)]
+    answer_failures = [
+        f"missing: {describe(t)}" for t in case.must_include if not term_in_text(t, run.answer)
+    ]
+    answer_failures += [
+        f"forbidden: {t}" for t in case.must_not_include if term_in_text(t, run.answer)
+    ]
     failures += answer_failures
     answer_ok = not answer_failures and not run.error
 

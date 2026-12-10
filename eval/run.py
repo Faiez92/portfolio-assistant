@@ -50,7 +50,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Evaluate the portfolio assistant pipeline.")
     parser.add_argument("--chat-model", help="override CHAT_MODEL for this run")
     parser.add_argument("--cases", type=Path, default=DEFAULT_CASES)
-    parser.add_argument("--case", action="append", default=[], metavar="ID", help="run only these ids")
+    parser.add_argument(
+        "--case", action="append", default=[], metavar="ID", help="run only these ids"
+    )
     parser.add_argument("--reports-dir", type=Path, default=DEFAULT_REPORTS)
     args = parser.parse_args(argv)
 
@@ -81,14 +83,19 @@ def main(argv: list[str] | None = None) -> int:
     for case in cases:
         retrieved: list[SearchResult] = []
 
-        def retriever(query: str, k: int) -> list[SearchResult]:
-            retrieved[:] = search(query, k=k)
-            return retrieved
+        # Default arg binds this iteration's list (records chunks for recall@5).
+        def retriever(
+            query: str, k: int, _out: list[SearchResult] = retrieved
+        ) -> list[SearchResult]:
+            _out[:] = search(query, k=k)
+            return _out
 
         run = CaseRun()
         t0 = time.perf_counter()
         try:
-            result = answer_question(case.question, retriever=retriever, llm=llm, moderator=moderator)
+            result = answer_question(
+                case.question, retriever=retriever, llm=llm, moderator=moderator
+            )
             run.answer = result.answer
             run.cited = [(str(c["section"]), float(c["score"])) for c in result.sources]
             run.moderation, run.source_mode = result.moderation, result.source_mode

@@ -72,4 +72,6 @@ def test_endpoint_still_answers_when_moderation_fails(caplog: pytest.LogCaptureF
     assert response.status_code == 200
     assert response.json()["answer"] == llm.answer
     assert len(llm.calls) == 1
-    assert any(r.levelno == logging.WARNING and "failing open" in r.getMessage() for r in caplog.records)
+    assert any(
+        r.levelno == logging.WARNING and "failing open" in r.getMessage() for r in caplog.records
+    )

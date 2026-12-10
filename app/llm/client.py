@@ -105,7 +105,11 @@ class ChatClient:
                 retry = attempt < attempts and _is_retryable(exc)
                 logger.warning(
                     "Chat completion failed (model=%s, attempt %d/%d): %s%s",
-                    model, attempt, attempts, describe_error(exc), "; retrying" if retry else "",
+                    model,
+                    attempt,
+                    attempts,
+                    describe_error(exc),
+                    "; retrying" if retry else "",
                 )
                 if not retry:
                     raise LLMError("Chat completion failed") from None

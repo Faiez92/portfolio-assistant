@@ -75,7 +75,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(RateLimitExceeded)
     async def rate_limited(request: Request, exc: RateLimitExceeded) -> JSONResponse:
         logger.warning("Rate limit exceeded", extra={"scope": exc.scope})
-        detail = messages.CLIENT_RATE_LIMITED if exc.scope == "client" else messages.GLOBAL_CAP_REACHED
+        detail = (
+            messages.CLIENT_RATE_LIMITED if exc.scope == "client" else messages.GLOBAL_CAP_REACHED
+        )
         return JSONResponse(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             content={"detail": detail},
@@ -135,7 +137,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
         return AskResponse(
             answer=result.answer,
-            sources=[Source(section=c["section"], score=round(c["score"], 3)) for c in result.sources],
+            sources=[
+                Source(section=c["section"], score=round(c["score"], 3)) for c in result.sources
+            ],
         )
 
     return app

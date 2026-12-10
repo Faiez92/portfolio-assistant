@@ -21,7 +21,12 @@ from app.config import Settings
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
 
 REDACTED = "[REDACTED]"
-_RESERVED = set(vars(logging.makeLogRecord({}))) | {"message", "asctime", "taskName", "color_message"}
+_RESERVED = set(vars(logging.makeLogRecord({}))) | {
+    "message",
+    "asctime",
+    "taskName",
+    "color_message",
+}
 
 
 class JSONFormatter(logging.Formatter):

@@ -19,7 +19,10 @@ def make_settings(key: str | None = FAKE_KEY) -> Settings:
 def fake_client() -> MagicMock:
     def create(*, model: str, inputs: list[str]) -> SimpleNamespace:
         # Return out of order to check we sort by index.
-        data = [SimpleNamespace(index=i, embedding=[float(len(t)), float(i)]) for i, t in enumerate(inputs)]
+        data = [
+            SimpleNamespace(index=i, embedding=[float(len(t)), float(i)])
+            for i, t in enumerate(inputs)
+        ]
         return SimpleNamespace(data=list(reversed(data)))
 
     client = MagicMock()

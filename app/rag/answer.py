@@ -44,7 +44,9 @@ class ParsedReply:
     mode: SourceMode
 
 
-def cited_sources(used: Sequence[int], chunks: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
+def cited_sources(
+    used: Sequence[int], chunks: Sequence[Mapping[str, Any]]
+) -> list[Mapping[str, Any]]:
     """Chunks for valid 1-based ids, in citation order, one per section."""
     seen: set[str] = set()
     sources: list[Mapping[str, Any]] = []

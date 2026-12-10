@@ -13,7 +13,11 @@ from app.main import create_app, get_chat_client, get_moderator, get_retriever
 
 CHUNKS = [
     {"text": "Python, FastAPI, Kubernetes.", "section": "Compétences techniques", "score": 0.81234},
-    {"text": "Data engineer chez Société Générale.", "section": "Expérience : Société Générale", "score": 0.79},
+    {
+        "text": "Data engineer chez Société Générale.",
+        "section": "Expérience : Société Générale",
+        "score": 0.79,
+    },
     {"text": "Master informatique.", "section": "Formation", "score": 0.6},
 ]
 

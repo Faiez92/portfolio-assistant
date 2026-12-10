@@ -1,0 +1,21 @@
+# Tool configuration only (the app is not packaged).
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["chroma", "eval/reports"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # import sorting
+    "B",   # bugbear
+    "UP",  # pyupgrade
+    "S",   # bandit-style security checks
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: plain assert is how pytest works; fixtures use fake secrets and hashes.
+"tests/**" = ["S101", "S105", "S106", "S324"]

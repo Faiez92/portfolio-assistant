@@ -55,7 +55,7 @@ mention the topic, or when the answer only repeats the contact details given in 
 """
 
 _LANGUAGE_REMINDER = {
-    "fr": "La question est en français : rédige la valeur de \"answer\" en français.",
+    "fr": 'La question est en français : rédige la valeur de "answer" en français.',
     "en": 'The question is in English: write the "answer" value in English.',
     None: 'Write the "answer" value in the language of the question above.',
 }

@@ -46,7 +46,9 @@ def test_logs_are_json_with_request_id_and_no_sensitive_data(
     settings: Settings, json_logs: io.StringIO
 ) -> None:
     client = make_client(settings=settings, client_ip=CLIENT_IP)
-    response = client.post("/ask", json={"question": QUESTION}, headers={"X-Request-ID": "req-abc_123"})
+    response = client.post(
+        "/ask", json={"question": QUESTION}, headers={"X-Request-ID": "req-abc_123"}
+    )
     assert response.headers["X-Request-ID"] == "req-abc_123"
 
     logs = records(json_logs)
@@ -62,7 +64,9 @@ def test_logs_are_json_with_request_id_and_no_sensitive_data(
 
 
 def test_invalid_request_id_is_replaced(settings: Settings) -> None:
-    response = make_client(settings=settings).get("/health", headers={"X-Request-ID": "bad id\n<x>"})
+    response = make_client(settings=settings).get(
+        "/health", headers={"X-Request-ID": "bad id\n<x>"}
+    )
     assert response.headers["X-Request-ID"] != "bad id\n<x>"
     assert len(response.headers["X-Request-ID"]) == 32
 
@@ -102,7 +106,10 @@ def test_production_adds_hsts_and_disables_docs() -> None:
 
 def test_cors_preflight_allowed_and_rejected_origins() -> None:
     client = make_client()
-    headers = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"}
+    headers = {
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type",
+    }
     ok = client.options("/ask", headers={**headers, "Origin": "https://faiez92.github.io"})
     assert ok.status_code == 200
     assert ok.headers["access-control-allow-origin"] == "https://faiez92.github.io"

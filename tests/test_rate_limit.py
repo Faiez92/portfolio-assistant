@@ -1,15 +1,14 @@
 """Per-IP and global rate limits, and trusted-proxy client IP resolution."""
 
 import pytest
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 from app import messages
 from app.config import Settings
 from app.security.client_ip import IPHasher, parse_networks, resolve_client_ip
 from app.security.rate_limit import RateLimiter, RateLimitExceeded
 from tests.fakes import FakeLLM, FakeModerator, build_app, make_client
-
-from fastapi.testclient import TestClient
-from pydantic import SecretStr
 
 Q = {"question": "Quelles langues parle-t-il ?"}
 

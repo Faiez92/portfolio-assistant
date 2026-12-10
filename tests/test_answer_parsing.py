@@ -22,7 +22,9 @@ def sections(parsed) -> list[str]:  # type: ignore[no-untyped-def]
 
 
 def test_cited_low_score_excerpt_becomes_the_source() -> None:
-    parsed = parse_reply(json.dumps({"answer": "Il est disponible immédiatement.", "used": [4]}), CHUNKS)
+    parsed = parse_reply(
+        json.dumps({"answer": "Il est disponible immédiatement.", "used": [4]}), CHUNKS
+    )
     assert parsed.mode == "cited"
     assert parsed.answer == "Il est disponible immédiatement."
     assert sections(parsed) == ["Identité"]
@@ -34,7 +36,10 @@ def test_citation_order_kept_duplicates_and_out_of_range_dropped() -> None:
 
 
 def test_same_section_cited_twice_is_listed_once() -> None:
-    chunks = [{"section": "A", "score": 0.9, "text": ""}, {"section": "A", "score": 0.8, "text": ""}]
+    chunks = [
+        {"section": "A", "score": 0.9, "text": ""},
+        {"section": "A", "score": 0.8, "text": ""},
+    ]
     assert sections(parse_reply('{"answer": "x", "used": [1, 2]}', chunks)) == ["A"]
 
 

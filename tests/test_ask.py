@@ -57,7 +57,9 @@ def test_invalid_json_reply_falls_back_to_score_filter() -> None:
 
 
 def test_reply_without_answer_returns_503() -> None:
-    response = make_client(FakeLLM(raw='{"used": [1]}')).post("/ask", json={"question": "Experience?"})
+    response = make_client(FakeLLM(raw='{"used": [1]}')).post(
+        "/ask", json={"question": "Experience?"}
+    )
     assert response.status_code == 503
     assert response.json() == {"detail": messages.UNAVAILABLE}
 
