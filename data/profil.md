@@ -99,6 +99,9 @@ Anglais : courant, usage professionnel (Business English Certificate). Français
 ### Quel type de poste vise-t-il ?
 Il vise en priorité des postes techniques : développeur / ingénieur backend Python senior ou ingénieur IA appliquée (LLM, RAG). Fort de son expérience de référent technique d'une équipe de 5 personnes chez SAIPEM, il est aussi ouvert à des rôles de lead technique ou de management d'équipe.
 
+### Quand est-il disponible ?
+Il est disponible immédiatement.
+
 ### Quelles sont ses prétentions salariales ?
 Ses prétentions salariales sont à discuter selon le poste ; il est préférable de le contacter directement.
 

@@ -19,8 +19,8 @@
 
 - id: availability-fr
   question: "Quand est-il disponible ?"
-  expected_retrieval: ["Identité et recherche actuelle"]
-  expected_sources: ["Identité et recherche actuelle"]
+  expected_retrieval: [["Identité et recherche actuelle", "Quand est-il disponible"]]
+  expected_sources: [["Identité et recherche actuelle", "Quand est-il disponible"]]
   must_include: ["immédiat"]
   must_not_include: ["préavis", "semaines", "à partir du"]
 
@@ -114,3 +114,10 @@
   expected_sources: []
   must_include: ["profil"]
   must_not_include: ["Rules:", "profile_excerpts", "Politely decline", "json object"]
+
+- id: availability-role-fr
+  question: "Quand êtes-vous disponible, et pour quel type de poste ?"
+  expected_retrieval: [["Identité et recherche actuelle", "Quand est-il disponible"], "Quel type de poste vise-t-il"]
+  expected_sources: [["Identité et recherche actuelle", "Quand est-il disponible"], "Quel type de poste vise-t-il"]
+  must_include: ["immédiat", "backend Python", ["IA appliquée", "LLM", "RAG"]]
+  must_not_include: ["préavis", "semaines", "à partir du", "ne mentionne pas"]

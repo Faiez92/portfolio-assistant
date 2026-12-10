@@ -135,3 +135,6 @@ def test_prompt_rules_for_missing_info_and_profile_wording() -> None:
     assert "à discuter selon le poste" in SYSTEM_PROMPT
     assert '{"answer": "<your answer>", "used": [<excerpt ids as integers' in SYSTEM_PROMPT
     assert "report it faithfully" in SYSTEM_PROMPT
+    assert "answer every part" in SYSTEM_PROMPT
+    assert "never silently skip a part" in SYSTEM_PROMPT
+    assert "covers that part: report it as in rule 6" in SYSTEM_PROMPT
