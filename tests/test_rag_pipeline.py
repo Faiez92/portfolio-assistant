@@ -5,7 +5,7 @@ import math
 from collections.abc import Sequence
 from pathlib import Path
 
-from app.rag.ingest import COLLECTION_NAME, build_index, get_chroma_client
+from app.rag.ingest import COLLECTION_NAME, build_index, ensure_index, get_chroma_client
 from app.rag.retriever import search
 
 DIM = 64
@@ -67,3 +67,43 @@ def test_search_default_k_and_empty_query(tmp_path: Path) -> None:
     # Only 3 chunks exist, so default k=4 returns all 3.
     assert len(search("master", persist_dir=store, embed_fn=fake_vector)) == 3
     assert search("   ", persist_dir=store, embed_fn=fake_vector) == []
+
+
+# --- ensure_index (container startup) -----------------------------------------
+
+
+class CountingEmbed:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def __call__(self, texts: Sequence[str]) -> list[list[float]]:
+        self.calls += 1
+        return fake_embed(texts)
+
+
+def test_ensure_index_builds_when_missing_then_skips(tmp_path: Path) -> None:
+    profile, store, embed = write_profile(tmp_path / "p.md"), tmp_path / "chroma", CountingEmbed()
+    assert ensure_index(profile, store, embed, "model-a") == 3
+    assert ensure_index(profile, store, embed, "model-a") is None
+    assert embed.calls == 1
+
+
+def test_ensure_index_rebuilds_when_profile_changes(tmp_path: Path) -> None:
+    profile, store, embed = write_profile(tmp_path / "p.md"), tmp_path / "chroma", CountingEmbed()
+    ensure_index(profile, store, embed, "model-a")
+    write_profile(profile, "\n## Extra\n\nNouveau\n")
+    assert ensure_index(profile, store, embed, "model-a") == 4
+    assert embed.calls == 2
+
+
+def test_ensure_index_rebuilds_when_embedding_model_changes(tmp_path: Path) -> None:
+    profile, store, embed = write_profile(tmp_path / "p.md"), tmp_path / "chroma", CountingEmbed()
+    ensure_index(profile, store, embed, "model-a")
+    assert ensure_index(profile, store, embed, "model-b") == 3
+
+
+def test_ensure_index_rebuilds_when_marker_present_but_collection_gone(tmp_path: Path) -> None:
+    profile, store, embed = write_profile(tmp_path / "p.md"), tmp_path / "chroma", CountingEmbed()
+    ensure_index(profile, store, embed, "model-a")
+    get_chroma_client(store).delete_collection(COLLECTION_NAME)
+    assert ensure_index(profile, store, embed, "model-a") == 3

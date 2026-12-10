@@ -1,0 +1,19 @@
+# Allow-list: only what the image needs enters the build context.
+*
+!app/
+!data/
+!docker/entrypoint.sh
+!requirements.txt
+
+# Never send these, even if the allow-list above is loosened later.
+.env
+.env.*
+.venv/
+venv/
+chroma/
+.git/
+eval/reports/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.ruff_cache/

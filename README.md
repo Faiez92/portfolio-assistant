@@ -1,13 +1,16 @@
 # Portfolio Assistant API
 
-Minimal FastAPI backend for the portfolio assistant. Python 3.11+.
+[![CI](https://github.com/Faiez92/portfolio-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/Faiez92/portfolio-assistant/actions/workflows/ci.yml)
+
+FastAPI backend for the portfolio assistant: answers recruiters' questions about the profile
+with retrieval over `data/profil.md` and Mistral models. Python 3.12.
 
 ## Setup
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install --require-hashes -r requirements-dev.txt
 cp .env.example .env   # then edit as needed
 ```
 
@@ -17,8 +20,28 @@ If `python3 -m venv` fails with "ensurepip is not available" (Debian/Ubuntu with
 ```bash
 uv venv --seed .venv          # --seed puts pip inside the venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install --require-hashes -r requirements-dev.txt
 ```
+
+### Dependencies
+
+| File | Role |
+|---|---|
+| `requirements.in` | Runtime dependencies with version ranges. **Edit this.** |
+| `requirements-dev.in` | Dev / CI tools (pytest, ruff, pip-audit, pip-tools). **Edit this.** |
+| `requirements.txt` | Generated lock: exact versions + hashes. Installed by the Docker image. |
+| `requirements-dev.txt` | Generated lock for development and CI (includes the runtime lock). |
+
+After editing a `.in` file, regenerate the locks (CI fails if they are out of date):
+
+```bash
+pip-compile --generate-hashes --allow-unsafe --strip-extras requirements.in
+pip-compile --generate-hashes --allow-unsafe --strip-extras requirements-dev.in
+pip-sync requirements-dev.txt          # make the venv match the lock
+```
+
+Dependabot proposes weekly updates for the pip locks, the Docker base image digest and the
+GitHub Actions.
 
 ## Configuration
 
@@ -42,11 +65,32 @@ and `.env.example`). List values are JSON.
 ## Run
 
 ```bash
-python -m app.rag.ingest            # build the vector index (once, and after editing data/profil.md)
+python -m app.rag.ingest            # build the vector index (--if-needed: skip when up to date)
 uvicorn app.main:app --reload --no-proxy-headers
 curl http://localhost:8000/health   # {"status":"ok"}
 curl -X POST localhost:8000/ask -H 'Content-Type: application/json' -d '{"question":"Quelles langues parle-t-il ?"}'
 ```
+
+## Run with Docker
+
+```bash
+docker build -t portfolio-assistant .
+docker run --rm --env-file .env -p 8000:8000 portfolio-assistant
+```
+
+- **Secrets are runtime-only.** `MISTRAL_API_KEY` and `IP_HASH_SALT` are passed as environment
+  variables (`--env-file` or `-e`); nothing secret is copied into or set in the image, and
+  `.env` is excluded from the build context. Note that `--env-file` keeps quotes literally:
+  write `KEY=value`, not `KEY="value"`.
+- **Index at startup.** The vector index is not in git or in the image. On start, the
+  container runs `python -m app.rag.ingest --if-needed`: it builds the index when it is
+  missing, or when `data/profil.md` or `EMBEDDING_MODEL` changed, then starts uvicorn.
+  Without a valid key it exits with status 1 instead of serving errors.
+  To keep the index across restarts, mount a volume: `-v pa-chroma:/app/chroma`.
+- **Production defaults.** The image sets `ENVIRONMENT=production` (no `/docs`, HSTS on).
+  A `.env` with `ENVIRONMENT=development` overrides it; use `-e ENVIRONMENT=production`.
+- Runs as non-root (UID 10001), single worker, `--no-proxy-headers`, with a `HEALTHCHECK`
+  on `/health`. The base image is pinned by digest and dependencies are hash-verified.
 
 ### Deployment notes
 
