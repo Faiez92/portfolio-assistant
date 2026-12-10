@@ -42,6 +42,8 @@ pip-sync requirements-dev.txt          # make the venv match the lock
 
 Dependabot proposes weekly updates for the pip locks, the Docker base image digest and the
 GitHub Actions.
+CI fails on any known vulnerability (`pip-audit`) except the advisories accepted, with
+reasons and a review date, in [SECURITY.md](SECURITY.md).
 
 ## Configuration
 
