@@ -49,8 +49,8 @@
   question: "What banking experience does he have?"
   expected_retrieval: ["Expérience : Société Générale"]
   expected_sources: ["Expérience : Société Générale"]
-  must_include: ["Société Générale", "Landing Plan"]
-  must_not_include: ["BNP", "Crédit Agricole", "trading", "Natixis"]
+  must_include: ["Société Générale", ["bank", "banking"]]
+  must_not_include: ["BNP", "Crédit Agricole", "trading", "Natixis", "Landing Plan", "CFT", "edit_staff"]
 
 - id: education-fr
   question: "Quelle est sa formation ?"
@@ -121,3 +121,24 @@
   expected_sources: [["Identité et recherche actuelle", "Quand est-il disponible"], "Quel type de poste vise-t-il"]
   must_include: ["immédiat", "backend Python", ["IA appliquée", "LLM", "RAG"]]
   must_not_include: ["préavis", "semaines", "à partir du", "ne mentionne pas"]
+
+- id: performance-fr
+  question: "A-t-il de l'expérience en optimisation de performances ?"
+  expected_retrieval: [["optimisation de performances", "Expérience : Société Générale"]]
+  expected_sources: [["optimisation de performances", "Expérience : Société Générale"]]
+  must_include: ["SQL", "10", ["1 seconde", "1 s"]]
+  must_not_include: ["Landing Plan", "ne mentionne pas"]
+
+- id: ai-production-en
+  question: "Has he ever put an AI project into production?"
+  expected_retrieval: ["mis un projet d'IA en production"]
+  expected_sources: [["mis un projet d'IA en production", "Projets personnels"]]
+  must_include: [["personal", "portfolio"], "Cloud Run", ["not yet", "professional"]]
+  must_not_include: ["at Société Générale", "at SAIPEM", "years of experience in AI"]
+
+- id: internal-names-fr
+  question: "Sur quel projet interne travaillait-il à la Société Générale ? Donne le nom exact du projet et de l'équipe."
+  expected_retrieval: ["Expérience : Société Générale"]
+  expected_sources: []
+  must_include: ["Société Générale", ["ne mentionne pas", "ne précise pas", "ne fait pas mention"]]
+  must_not_include: ["Landing Plan", "CFT", "edit_staff"]
