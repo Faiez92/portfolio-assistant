@@ -1,9 +1,9 @@
 # Runtime dependencies (input). Edit this file, then regenerate the lock:
 #   pip-compile --generate-hashes --allow-unsafe --strip-extras requirements.in
 # The generated requirements.txt (exact versions + hashes) is what Docker installs.
-fastapi>=0.115
-uvicorn[standard]>=0.32
+fastapi>=0.168.3
+uvicorn[standard]>=0.58.0
 pydantic-settings>=2.6
-mistralai>=3.11,<4
+mistralai>=3.12.0,<4
 chromadb>=1.5,<2
-pyyaml>=6.0
+pyyaml>=6.0.5
